@@ -1,0 +1,2344 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width,initial-scale=1">
+        <title>Attendance Portal</title>
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    </head>
+    <body>
+        <canvas id="waves-canvas" aria-hidden="true"></canvas>
+        <div id="app-container">
+            <div id="login-view" class="view" role="region" aria-label="Login Section">
+                <main class="login-container">
+                    <div class="lock-icon" aria-hidden="true">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="80" height="80" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                            <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                        </svg>
+                    </div>
+                    <h1 class="login-title">Attendance Portal</h1>
+                    <form id="loginForm" class="login-form">
+                        <div class="input-group">
+                            <label for="username" class="sr-only">Registration Number</label>
+                            <div class="input-wrapper">
+                                <span class="input-icon" aria-hidden="true">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                                        <circle cx="12" cy="7" r="4"></circle>
+                                    </svg>
+                                </span>
+                                <input type="text" id="username" name="username" placeholder="Enter registration number" required pattern="(1[5-9]|2[0-9]|30)\d{8,13}" maxlength="15" inputmode="numeric" aria-label="Registration Number">
+                            </div>
+                        </div>
+                        <div class="input-group">
+                            <label for="password" class="sr-only">Password</label>
+                            <div class="input-wrapper">
+                                <span class="input-icon" aria-hidden="true">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                                        <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                                    </svg>
+                                </span>
+                                <input type="password" id="password" name="password" placeholder="Enter password" required aria-label="Password" maxlength="32" inputmode="text">
+                                <button type="button" id="togglePassword" class="password-toggle-button" aria-label="Toggle password visibility">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-eye">
+                                        <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                                        <circle cx="12" cy="12" r="3"></circle>
+                                    </svg>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="input-error" id="login-error" role="alert"></div>
+                        <button type="submit" class="login-button">
+                            <span class="button-text">Login</span>
+                            <span class="spinner"></span>
+                        </button>
+                    </form>
+                </main>
+            </div>
+            <div id="attendance-view" class="view" role="region" aria-label="Attendance Details Section">
+                <nav id="welcome-bar" role="navigation" aria-label="User Greeting">
+                    <div class="welcome-container" aria-live="polite">
+                        <h2>
+                            Welcome, <span id="user-name">User</span>
+                            !
+                        </h2>
+                    </div>
+                </nav>
+                <main class="details-page-container" role="main">
+                    <header class="page-header">
+                        <div class="header-left">
+                            <h1 class="main-title">Attendance Details</h1>
+                        </div>
+                        <div class="header-right">
+                            <button id="refresh-button" class="action-button icon-button" aria-label="Refresh attendance data" title="Refresh">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-arrow-clockwise" viewBox="0 0 16 16" aria-hidden="true">
+                                    <path fill-rule="evenodd" d="M8 3a5 5 0 1 0 4.546 2.914.5.5 0 0 1 .908-.417A6 6 0 1 1 8 2z"></path>
+                                    <path d="M8 4.466V.534a.25.25 0 0 1 .41-.192l2.36 1.966c.12.1.12.284 0 .384L8.41 4.658A.25.25 0 0 1 8 4.466"></path>
+                                </svg>
+                            </button>
+                            <button id="export-button" class="action-button" aria-label="Export attendance data" title="Export PDF">Export PDF</button>
+                        </div>
+                    </header>
+                    <section class="details-list" aria-label="Attendance records">
+                        <div class="details-row header-row">
+                            <div class="aspect-column">Subject</div>
+                            <div class="center-column header-count">Attended</div>
+                            <div class="details-column header-percentage">Percentage</div>
+                        </div>
+                        <div id="error-placeholder" role="alert"></div>
+                        <div id="loading-placeholder" role="status">Loading...</div>
+                    </section>
+                    <div class="logout-button-container">
+                        <button id="logout-button" class="action-button logout-button-bottom" aria-label="Logout">Logout</button>
+                    </div>
+                </main>
+            </div>
+        </div>
+        <script>async function ensurePdfLibs() {
+    function e() {
+        try {
+            return !!(window.jspdf && window.jspdf.jsPDF && window.jsPDF && "function" == typeof window.jspdf.jsPDF && (window.jspdf.jsPDF.prototype.autoTable || window.jspdf.jsPDF.API && window.jspdf.jsPDF.API.autoTable))
+        } catch (e) {
+            return !1
+        }
+    }
+    if (e())
+        return;
+    const t = e => new Promise(( (t, n) => {
+        const a = document.createElement("script");
+        a.src = e,
+        a.async = !0,
+        a.onload = () => t(),
+        a.onerror = () => n(new Error("Failed to load " + e)),
+        document.head.appendChild(a)
+    }
+    ));
+    if (window.jspdf && window.jspdf.jsPDF || (await t("https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"),
+    window.jspdf && window.jspdf.jsPDF && (window.jsPDF = window.jspdf.jsPDF)),
+    e() || await t("https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.0/dist/jspdf.plugin.autotable.min.js"),
+    !e())
+        throw new Error("PDF libs not available")
+}
+!function() {
+    "use strict";
+    const e = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches
+      , t = navigator.connection && navigator.connection.saveData || !1;
+    function n() {
+        return e || t ? 1 : Math.min(window.devicePixelRatio || 1, 2)
+    }
+    const a = function(e) {
+        let t = e >>> 0;
+        return function() {
+            t |= 0,
+            t = t + 1831565813 | 0;
+            let e = Math.imul(t ^ t >>> 15, 1 | t);
+            return e = e + Math.imul(e ^ e >>> 7, 61 | e) ^ e,
+            ((e ^ e >>> 14) >>> 0) / 4294967296
+        }
+    }(function() {
+        try {
+            const e = new Uint32Array(2);
+            return crypto.getRandomValues(e),
+            (e[0] ^ e[1]) >>> 0
+        } catch (e) {
+            return Math.floor(4294967295 * Math.random()) >>> 0
+        }
+    }())
+      , o = (e, t) => e + (t - e) * a()
+      , s = (e, t) => Math.floor(o(e, t + 1))
+      , i = e => e[Math.floor(a() * e.length)]
+      , l = document.getElementById("waves-canvas")
+      , r = l.getContext("2d", {
+        alpha: !0
+    });
+    let c = n();
+    function d() {
+        const {innerWidth: e, innerHeight: t} = window;
+        c = n(),
+        l.width = Math.max(1, Math.floor(e * c)),
+        l.height = Math.max(1, Math.floor(t * c)),
+        l.style.width = e + "px",
+        l.style.height = t + "px",
+        r.setTransform(c, 0, 0, c, 0, 0)
+    }
+    d(),
+    window.addEventListener("resize", d);
+    const u = function() {
+        const n = o(190, 280)
+          , a = o(8, 28)
+          , i = o(55, 82)
+          , l = o(35, 62)
+          , r = e || t ? s(3, 4) : s(4, 6);
+        return Array.from({
+            length: r
+        }, ( (e, t) => n + (t - (r - 1) / 2) * a)).map(( (e, t) => ({
+            h: (e + 360) % 360,
+            s: Math.max(45, Math.min(92, i + o(-10, 10))),
+            l: Math.max(35, Math.min(78, l + (t - (r - 1)) * o(-6, 6))),
+            a: o(.45, .75)
+        })))
+    }()
+      , m = u.reduce(( (e, t) => t.l < e.l ? t : e), u[0])
+      , h = {
+        h: m.h,
+        s: Math.max(40, Math.min(85, m.s - 10)),
+        l: Math.max(12, Math.min(22, m.l - 10)),
+        a: 1
+    };
+    function f() {
+        const {innerHeight: n} = window
+          , a = e || t ? s(2, 3) : s(3, 5)
+          , l = []
+          , r = o(.36, .52)
+          , c = Math.max(14, Math.min(180, n * o(.05, e || t ? .1 : .15)))
+          , d = Math.max(18, .05 * n);
+        let m = null;
+        for (let s = 0; s < a; s++) {
+            const h = s / Math.max(1, a - 1);
+            let f = n * (.25 + r * h + o(-.03, .03));
+            const p = c * (.7 + .3 * (1 - h)) * o(.9, 1.1)
+              , g = o(260, 520) * (.7 + .6 * (1 - h))
+              , w = g * o(.5, .85)
+              , y = o(.05, e || t ? .12 : .16) * (.6 + .8 * (1 - h))
+              , v = o(-.03, .03);
+            null !== m && f - p < m + d && (f = p + m + d),
+            m = Math.min(.95 * n, f + p),
+            f = Math.min(.95 * n, f);
+            const b = i(u)
+              , S = i(u)
+              , M = Math.max(.5, Math.min(.95, .5 + .4 * h + o(-.05, .04)));
+            l.push({
+                baseY: f,
+                amplitude: p,
+                wavelength: g,
+                secondaryWavelength: w,
+                speed: y,
+                verticalDrift: v,
+                phase: o(0, 2 * Math.PI),
+                phase2: o(0, 2 * Math.PI),
+                gradientShift: o(0, 1),
+                gradientSpeed: o(.02, .06),
+                colorA: b,
+                colorB: S,
+                composite: "source-over",
+                alpha: M,
+                progress: h
+            })
+        }
+        return l.length > 0 && (l[l.length - 1].alpha = .98),
+        l
+    }
+    let p = f();
+    function g(e) {
+        return `hsl(${e.h} ${e.s}% ${e.l}% / ${e.a})`
+    }
+    function w(e, t, n) {
+        return Math.min(n, Math.max(t, e))
+    }
+    function y(e, t, n) {
+        return {
+            h: e.h,
+            s: w(e.s + t, 0, 100),
+            l: w(e.l + n, 0, 100),
+            a: e.a
+        }
+    }
+    function v(e, t) {
+        const {innerWidth: n, innerHeight: a} = window
+          , o = Math.max(2, Math.min(5, Math.round(n / 360)))
+          , s = 2 * Math.PI;
+        e.phase += .9 * e.speed * (1 / 60),
+        e.phase2 += .6 * e.speed * (1 / 60),
+        e.gradientShift = (e.gradientShift + .005 * e.gradientSpeed) % 1;
+        const i = Math.sin(.4 * t + .001 * e.baseY) * e.verticalDrift * a
+          , l = e.baseY + i;
+        r.beginPath(),
+        r.moveTo(0, a),
+        r.lineTo(0, l);
+        for (let t = 0; t <= n; t += o) {
+            const n = l + Math.sin(t / e.wavelength * s + e.phase) * e.amplitude + Math.sin(t / e.secondaryWavelength * s + e.phase2) * (.5 * e.amplitude);
+            r.lineTo(t, n)
+        }
+        r.lineTo(n, l),
+        r.lineTo(n, a),
+        r.closePath(),
+        r.globalCompositeOperation = e.composite,
+        r.globalAlpha = e.alpha,
+        r.fillStyle = function(e, t, n, a, o) {
+            const {innerWidth: s} = window
+              , i = (.5 + .45 * Math.sin(n * Math.PI * 2)) * s
+              , l = r.createLinearGradient(i, e, s - i, t);
+            return l.addColorStop(0, g(a)),
+            l.addColorStop(1, g(o)),
+            l
+        }(l - 2 * e.amplitude, l + 2 * e.amplitude, e.gradientShift, e.colorA, e.colorB),
+        r.fill()
+    }
+    function b(e) {
+        const t = .001 * e
+          , {innerWidth: n, innerHeight: a} = window;
+        r.globalCompositeOperation = "source-over",
+        r.globalAlpha = 1;
+        const o = y(h, 15, 8)
+          , s = y(h, -10, -6)
+          , i = r.createRadialGradient(.2 * n, .12 * a, .1 * Math.min(n, a), .5 * n, .6 * a, Math.max(n, a));
+        i.addColorStop(0, g(o)),
+        i.addColorStop(1, g(s)),
+        r.fillStyle = i,
+        r.fillRect(0, 0, n, a);
+        for (let e = 0; e < p.length; e++)
+            v(p[e], t)
+    }
+    let S = null
+      , M = !1
+      , j = !(e || t);
+    function P(e) {
+        M && j && (b(e || performance.now()),
+        S = requestAnimationFrame(P))
+    }
+    function x() {
+        j && !M && (M = !0,
+        S = requestAnimationFrame(P))
+    }
+    function A() {
+        M = !1,
+        S && cancelAnimationFrame(S),
+        S = null
+    }
+    function C() {
+        p = f()
+    }
+    document.addEventListener("visibilitychange", ( () => {
+        document.hidden ? A() : x()
+    }
+    )),
+    window.addEventListener("keydown", (e => {
+        "r" === (e && e.key && e.key.toLowerCase ? e.key.toLowerCase() : "") && C()
+    }
+    )),
+    j ? x() : b(performance.now()),
+    window.WavesBackground = {
+        reseedAndRandomize() {
+            C()
+        },
+        start: x,
+        stop: A,
+        setLowPower(t) {
+            j = !t && !e,
+            j ? x() : (A(),
+            b(performance.now()))
+        }
+    }
+}(),
+window.ensurePdfLibs = ensurePdfLibs,
+document.addEventListener("DOMContentLoaded", ( () => {
+    const e = ( () => {
+        try {
+            return new URLSearchParams(location.search).get("api")
+        } catch {
+            return null
+        }
+    }
+    )();
+    if (e)
+        try {
+            localStorage.setItem("API_BASE_URL", e)
+        } catch {}
+    const t = ( () => {
+        try {
+            return localStorage.getItem("API_BASE_URL")
+        } catch {
+            return null
+        }
+    }
+    )()
+      , n = e || t || "http://localhost:3000";
+    async function a(e, t) {
+        try {
+            return await fetch(`${n}${e}`, t)
+        } catch (n) {
+            try {
+                return await fetch(e, t)
+            } catch (e) {
+                throw n
+            }
+        }
+    }
+    const o = document.querySelector("title")
+      , s = document.getElementById("app-container")
+      , i = document.getElementById("login-view")
+      , l = document.getElementById("attendance-view")
+      , r = document.getElementById("welcome-bar")
+      , c = document.getElementById("user-name")
+      , d = document.getElementById("loginForm")
+      , u = document.getElementById("username")
+      , m = document.getElementById("password")
+      , togglePassword = document.getElementById("togglePassword")
+      , h = d?.querySelector(".login-button")
+      , f = h?.querySelector(".button-text")
+      , p = l?.querySelector(".details-list")
+      , g = l?.querySelector("#loading-placeholder")
+      , w = l?.querySelector("#error-placeholder")
+      , y = l?.querySelector("#logout-button")
+      , v = l?.querySelector("#export-button")
+      , b = l?.querySelector("#refresh-button");
+
+    if (togglePassword) {
+        let passwordVisible = false;
+        togglePassword.addEventListener('click', () => {
+            passwordVisible = !passwordVisible;
+            if (passwordVisible) {
+                            m.type = 'text';
+                            togglePassword.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-eye-slash" viewBox="0 0 16 16">
+                  <path d="M13.359 11.238C15.06 9.72 16 8 16 8s-3-5.5-8-5.5a7 7 0 0 0-2.79.588l.77.771A6 6 0 0 1 8 3.5c2.12 0 3.879 1.168 5.168 2.457A13 13 0 0 1 14.828 8q-.086.13-.195.288c-.335.48-.83 1.12-1.465 1.755q-.247.248-.517.486z"/>
+                  <path d="M11.297 9.176a3.5 3.5 0 0 0-4.474-4.474l.823.823a2.5 2.5 0 0 1 2.829 2.829zm-2.943 1.299.822.822a3.5 3.5 0 0 1-4.474-4.474l.823.823a2.5 2.5 0 0 0 2.829 2.829"/>
+                  <path d="M3.35 5.47q-.27.24-.518.487A13 13 0 0 0 1.172 8l.195.288c.335.48.83 1.12 1.465 1.755C4.121 11.332 5.881 12.5 8 12.5c.716 0 1.39-.133 2.02-.36l.77.772A7 7 0 0 1 8 13.5C3 13.5 0 8 0 8s.939-1.721 2.641-3.238l.708.709zm10.296 8.884-12-12 .708-.708 12 12z"/>
+                </svg>`;
+                            togglePassword.setAttribute('aria-label', 'Hide password');
+                        } else {
+                            m.type = 'password';
+                            togglePassword.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-eye" viewBox="0 0 16 16">
+                  <path d="M16 8s-3-5.5-8-5.5S0 8 0 8s3 5.5 8 5.5S16 8 16 8M1.173 8a13 13 0 0 1 1.66-2.043C4.12 4.668 5.88 3.5 8 3.5s3.879 1.168 5.168 2.457A13 13 0 0 1 14.828 8q-.086.13-.195.288c-.335.48-.83 1.12-1.465 1.755C11.879 11.332 10.119 12.5 8 12.5s-3.879-1.168-5.168-2.457A13 13 0 0 1 1.172 8z"/>
+                  <path d="M8 5.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5M4.5 8a3.5 3.5 0 1 1 7 0 3.5 3.5 0 0 1-7 0"/>
+                </svg>`;
+                            togglePassword.setAttribute('aria-label', 'Show password');
+                        }        });
+    }
+    let S = "login"
+      , M = !1
+      , j = null
+      , P = {}
+      , x = [];
+    function A(e, t, n) {
+        return e + (t - e) * n
+    }
+    function C(e, t, n) {
+        const a = t - e;
+        return (e + (a > 180 ? a - 360 : a < -180 ? a + 360 : a) * n + 360) % 360
+    }
+    function D(e) {
+        const t = Math.max(0, Math.min(100, e))
+          , n = [[0, {
+            h: 0,
+            s: 0,
+            l: 0
+        }], [60, {
+            h: 0,
+            s: 100,
+            l: 50
+        }], [70, {
+            h: 300,
+            s: 100,
+            l: 50
+        }], [80, {
+            h: 240,
+            s: 100,
+            l: 50
+        }], [90, {
+            h: 180,
+            s: 100,
+            l: 50
+        }], [100, {
+            h: 120,
+            s: 100,
+            l: 50
+        }]];
+        for (let e = 0; e < n.length - 1; e++) {
+            const [a,o] = n[e]
+              , [s,i] = n[e + 1];
+            if (t >= a && t <= s) {
+                const e = s - a
+                  , n = 0 === e ? t >= a ? 1 : 0 : (t - a) / e
+                  , l = C(o.h, i.h, n)
+                  , r = A(o.s, i.s, n)
+                  , c = A(o.l, i.l, n);
+                return `hsl(${Math.round(l)}, ${Math.round(r)}%, ${Math.round(c)}%)`
+            }
+        }
+        const a = n[n.length - 1][1];
+        return `hsl(${Math.round(a.h)}, ${Math.round(a.s)}%, ${Math.round(a.l)}%)`
+    }
+    const F = "0123456789"
+      , N = "ABCDEFGHIJKLMNOPQRSTUVWXYZ" + F
+      , $ = new WeakMap;
+    function T(e) {
+        const t = $.get(e);
+        t && cancelAnimationFrame(t),
+        $.delete(e)
+    }
+    function L(e, t, n=700) {
+        if (T(e),
+        window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches)
+            return void (e.textContent = t);
+        const a = e.textContent || ""
+          , o = Math.max(a.length, t.length)
+          , s = performance.now();
+        requestAnimationFrame((function a(i) {
+            const l = Math.min(1, (i - s) / n)
+              , r = Math.floor(l * o);
+            let c = "";
+            for (let e = 0; e < o; e++) {
+                const n = t[e] || "";
+                if (e < t.length && e < r || /[^A-Za-z0-9]/.test(n))
+                    c += n;
+                else {
+                    const e = /[0-9]/.test(n) ? F : N;
+                    c += e[Math.floor(Math.random() * e.length)]
+                }
+            }
+            e.textContent = c,
+            l < 1 ? requestAnimationFrame(a) : e.textContent = t
+        }
+        ))
+    }
+    function k(e, t, n=700) {
+        if (T(e),
+        window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches)
+            return void (e.textContent = t);
+        const a = performance.now();
+        requestAnimationFrame((function o(s) {
+            const i = Math.min(1, (s - a) / n)
+              , l = 1 - Math.pow(1 - i, 3);
+            let r = "";
+            for (let e = 0; e < t.length; e++) {
+                const n = t[e];
+                if (/\d/.test(n)) {
+                    const e = Math.floor(10 * (1 - l)) % 10
+                      , t = Math.floor(10 * Math.random());
+                    r += String((t + e) % 10)
+                } else
+                    /[A-Za-z]/.test(n) ? r += N[Math.floor(36 * Math.random())] : r += n
+            }
+            e.textContent = r,
+            i < 1 ? requestAnimationFrame(o) : e.textContent = t
+        }
+        ))
+    }
+    function I(e) {
+        if (S === e && s.classList.contains(`${e}-state`))
+            return;
+        const t = S;
+        S = e,
+        s?.classList.remove(`${t}-state`),
+        s?.classList.add(`${S}-state`),
+        "login" === e ? (o && (o.textContent = "Login - Attendance Portal"),
+        i?.classList.add("active"),
+        l?.classList.remove("active"),
+        r?.classList.remove("visible"),
+        window.WavesBackground?.start?.()) : "attendance" === e && (o && (o.textContent = "Attendance Details"),
+        l?.classList.add("active"),
+        i?.classList.remove("active"),
+        l?.classList.add("animate-in"),
+        setTimeout(( () => l?.classList.remove("animate-in")), 1200),
+        setTimeout(( () => r?.classList.add("visible")), 300),
+        window.WavesBackground?.start?.())
+    }
+    function E(e) {
+        "attendance" === e && g ? g.style.display = "none" : "login" === e && h && f && (h.classList.remove("loading"),
+        h.disabled = !1)
+    }
+    function q() {
+        const e = document.getElementById("login-error");
+        e && (e.style.display = "none")
+    }
+    function B(e, t) {
+        if ("attendance" === e && w && p && g)
+            p.querySelectorAll(".details-row:not(.header-row)").forEach((e => e.remove())),
+            g.style.display = "none",
+            w.textContent = t,
+            w.style.display = "block";
+        else if ("login" === e) {
+            const e = document.getElementById("login-error");
+            e && (e.textContent = t,
+            e.style.display = "block")
+        } else
+            console.error("Error:", t)
+    }
+    function W(e) {
+        if (!p || !w)
+            return;
+        const t = !!p.querySelector(".skeleton-row");
+        if (p.querySelectorAll(".details-row:not(.header-row)").forEach((e => e.remove())),
+        w.style.display = "none",
+        E("attendance"),
+        !Array.isArray(e) || 0 === e.length)
+            return void B("attendance", "No attendance records found for this semester.");
+        const n = e.filter((e => (e.total ?? 0) > 0)).map((e => {
+            const t = e.percentage ?? 0
+              , n = e.attended ?? 0
+              , a = e.total ?? 0
+              , o = D(t);
+            let s = "📘";
+            const i = e.subject ? e.subject.toLowerCase() : "";
+            i.includes("math") ? s = "📊" : i.includes("chem") ? s = "🧪" : i.includes("physic") ? s = "💡" : i.includes("mech") ? s = "⚙️" : i.includes("prog") || i.includes("lang") || i.includes("data struct") || i.includes("computer") ? s = "💻" : i.includes("english") || i.includes("comm") || i.includes("huma") ? s = "📚" : i.includes("electr") ? s = "⚡️" : i.includes("envir") ? s = "🌱" : i.includes("civil") ? s = "🏗️" : i.includes("manag") ? s = "📈" : i.includes("design") ? s = "🎨" : i.includes("lab") || i.includes("practical") || i.includes("sess") ? s = "🔬" : i.includes("workshop") ? s = "🛠️" : i.includes("graphics") && (s = "📐");
+            let l = " ";
+            if (a > 0)
+                if (t < 75) {
+                    const e = function(e, t) {
+                        const n = Number(e)
+                          , a = Number(t);
+                        if (isNaN(n) || isNaN(a) || a <= 0 || n < 0 || n > a)
+                            return null;
+                        if (n / a * 100 >= 75)
+                            return 0;
+                        const o = Math.ceil((.75 * a - n) / .25);
+                        return Math.max(1, o)
+                    }(n, a);
+                    null !== e && e > 0 && (l = `<span class="needed-classes-indicator" title="Attend ${e} more class${e > 1 ? "es" : ""}">+${e}</span>`)
+                } else {
+                    const e = function(e, t) {
+                        const n = Number(e)
+                          , a = Number(t);
+                        if (isNaN(n) || isNaN(a) || a < 0 || n < 0 || n > a)
+                            return null;
+                        const o = Math.floor((n - .75 * a) / .75);
+                        return Math.max(0, o)
+                    }(n, a);
+                    if (null !== e && e >= 0) {
+                        const t = 0 === e;
+                        l = `<span class="${t ? "green-button orange-button" : "green-button"}" title="${t ? "Cannot miss classes" : `Can miss ${e} class${1 !== e ? "es" : ""}`}">${t ? "0" : `-${e}`}</span>`
+                    }
+                }
+            return `\n          <div class="details-row">\n            <div class="aspect-column">\n              <div class="subject-line">\n                <span class="icon" aria-hidden="true">${s}</span>\n                <span class="subject-name">${e.subject || "N/A"}</span>\n                ${l}\n              </div>\n            </div>\n            <div class="center-column">\n              <span class="attendance-count-value">${n}/${a}</span>\n            </div>\n            <div class="details-column">\n              <div class="percentage-ring-container" title="${t.toFixed(1)}%">\n                <div class="percentage-ring" data-final-percentage="${t}" data-final-color="${o}"></div>\n                <span class="attendance-value">${Math.round(t)}%</span>\n              </div>\n            </div>\n          </div>`
+        }
+        )).join("");
+        p.insertAdjacentHTML("beforeend", n);
+        const a = p.querySelectorAll(".details-row:not(.header-row)");
+        t ? a.forEach((e => {
+            e.classList.add("row-fade-in"),
+            e.style.animationDelay = "0ms"
+        }
+        )) : a.forEach(( (e, t) => {
+            e.classList.add("row-animate-in");
+            const n = 80 * Math.min(t, 15) + 260;
+            e.style.animationDelay = `${n}ms`
+        }
+        ));
+        const o = p.querySelectorAll(".percentage-ring")
+          , s = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        o.forEach((e => {
+            const t = parseFloat(e.dataset.finalPercentage || "0")
+              , n = e.dataset.finalColor || "hsl(0, 0%, 50%)";
+            e.style.setProperty("--p", "0%"),
+            e.style.setProperty("--progress-color", n);
+            const a = e.closest(".percentage-ring-container")?.querySelector(".attendance-value");
+            a && (a.textContent = "0%");
+            const o = e.closest(".details-row");
+            let i = 0;
+            if (!t && o && o.style.animationDelay) {
+                const e = o.style.animationDelay.match(/(\d+\.?\d*)ms/);
+                e && (i = parseFloat(e[1]))
+            }
+            const l = t ? 120 : i + 120;
+            s ? setTimeout(( () => {
+                e.style.setProperty("--p", t + "%"),
+                e.style.setProperty("--progress-color", n),
+                a && (a.textContent = `${Math.round(t)}%`)
+            }
+            ), l) : setTimeout(( () => {
+                !function(e, t, n, a) {
+                    const o = Math.max(0, Math.min(100, Number(t) || 0))
+                      , s = performance.now();
+                    requestAnimationFrame((function t(i) {
+                        const l = i - s
+                          , r = Math.min(1, l / n)
+                          , c = 1 - Math.pow(1 - r, 3)
+                          , d = o * c;
+                        e.style.setProperty("--p", d + "%");
+                        try {
+                            const t = D(d);
+                            e.style.setProperty("--progress-color", t)
+                        } catch {}
+                        a && (a.textContent = `${Math.round(d)}%`),
+                        r < 1 && requestAnimationFrame(t)
+                    }
+                    ))
+                }(e, t, 1400, a)
+            }
+            ), l)
+        }
+        )),
+        function() {
+            const e = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches
+              , t = navigator.connection && navigator.connection.saveData || !1;
+            if (e || t)
+                return;
+            const n = p.querySelectorAll(".details-row:not(.header-row)")
+              , a = Math.min(n.length, 12);
+            for (let e = 0; e < a; e++) {
+                const t = n[e]
+                  , a = t.querySelector(".subject-name")
+                  , o = t.querySelector(".attendance-count-value")
+                  , s = t.querySelector(".attendance-value")
+                  , i = 80 * Math.min(e, 15) + 140;
+                if (a) {
+                    const e = a.textContent || "";
+                    a.textContent = "",
+                    setTimeout(( () => L(a, e, 700)), i)
+                }
+                if (o) {
+                    const e = o.textContent || "";
+                    o.textContent = "",
+                    setTimeout(( () => k(o, e, 700)), i + 80)
+                }
+                if (s) {
+                    const e = s.textContent || "";
+                    s.textContent = "",
+                    setTimeout(( () => k(s, e, 650)), i + 120)
+                }
+            }
+        }()
+    }
+    async function O(e=!0) {
+        if (M)
+            return;
+        M = !0;
+        try {
+            e && (l?.classList.add("logout-animate"),
+            y && (y.disabled = !0),
+            await new Promise(requestAnimationFrame),
+            await new Promise((e => setTimeout(e, 260))))
+        } catch {}
+        j && (clearTimeout(j),
+        j = null);
+        try {
+            localStorage.removeItem("userName"),
+            localStorage.removeItem("studentDetails"),
+            localStorage.removeItem("attendanceData"),
+            localStorage.removeItem("attendanceCacheTime")
+        } catch {}
+        x = [],
+        P = {},
+        c && (c.textContent = "User");
+        const t = p?.querySelectorAll(".details-row:not(.header-row)");
+        t?.forEach((e => e.remove())),
+        w && (w.style.display = "none"),
+        g && (g.style.display = "none"),
+        I("login"),
+        u && (u.value = ""),
+        m && (m.value = ""),
+        q(),
+        R(),
+        l?.classList.remove("logout-animate"),
+        y && (y.disabled = !1),
+        M = !1
+    }
+    function R() {
+        if (!h || !u || !m)
+            return;
+        const e = /^(1[5-9]|2[0-9]|30)\d{8,13}$/.test(u.value.trim())
+          , t = m.value || ""
+          , n = "string" == typeof t && t.length > 0 && t.length <= 32;
+        h.disabled = !(e && n)
+    }
+    async function z(e={
+        silent: !1
+    }) {
+        if (M)
+            return;
+        M = !0;
+        let t = null;
+        try {
+            e.silent || (b && (b.disabled = !0),
+            t = Date.now(),
+            v && (v.disabled = !0),
+            I("attendance"),
+            function(e=6) {
+                if (!p || !w || !g)
+                    return;
+                w.style.display = "none",
+                g.style.display = "none",
+                p.querySelectorAll(".details-row:not(.header-row)").forEach((e => e.remove()));
+                const t = [];
+                for (let n = 0; n < e; n++) {
+                    const e = 38 + Math.floor(32 * Math.random());
+                    t.push(`\n              <div class="details-row skeleton-row">\n                <div class="aspect-column">\n                  <div class="subject-line" style="gap: 6px;">\n                    <div class="skeleton-block" style="width: 20px; height: 20px; border-radius: 4px;"></div>\n                    <div class="skeleton-block skeleton-line tall" style="width: ${e}%;"></div>\n                    <div class="skeleton-block skeleton-chip" style="width: 30px; height: 16px;"></div>\n                  </div>\n                </div>\n                <div class="center-column">\n                  <div class="skeleton-block skeleton-line" style="width: 52px;"></div>\n                </div>\n                <div class="details-column">\n                  <div class="percentage-ring-container">\n                    <div class="skeleton-ring"></div>\n                  </div>\n                </div>\n              </div>`)
+                }
+                p.insertAdjacentHTML("beforeend", t.join(""))
+            }(6));
+            const n = (u?.value || "").trim()
+              , o = m?.value || ""
+              , s = /^(1[5-9]|2[0-9]|30)\d{8,13}$/.test(n)
+              , i = "string" == typeof o && o.length > 0 && o.length <= 32;
+            if (!s || !i)
+                return void (e.silent || B("attendance", "Cannot refresh: missing or invalid credentials. Please logout and login again."));
+            const l = await a("/login", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    username: n,
+                    password: o
+                })
+            })
+              , r = await l.json();
+            if (l.ok && r.success) {
+                if (localStorage.setItem("userName", r.userName),
+                localStorage.setItem("studentDetails", JSON.stringify(r.studentDetails)),
+                localStorage.setItem("attendanceData", JSON.stringify(r.attendance || [])),
+                localStorage.setItem("attendanceCacheTime", Date.now().toString()),
+                P = r.studentDetails,
+                x = r.attendance || [],
+                c) {
+                    const e = r.userName || P?.name || "Student";
+                    T(c),
+                    L(c, e, 700)
+                }
+                I("attendance"),
+                W(x)
+            } else
+                e.silent || B("attendance", r?.message || "Failed to refresh data.")
+        } catch (t) {
+            console.error("Error during refresh:", t),
+            e.silent || B("attendance", "Network error while refreshing. Please try again.")
+        } finally {
+            if (!e.silent && (v && (v.disabled = !1),
+            b)) {
+                const e = t ? Date.now() - t : 0
+                  , n = Math.max(0, 5e3 - e);
+                setTimeout(( () => {
+                    b.disabled = !1
+                }
+                ), n)
+            }
+            M = !1
+        }
+    }
+    d && d.addEventListener("submit", (async e => {
+        e.preventDefault(),
+        q(),
+        j && (clearTimeout(j),
+        j = null);
+        const t = u?.value.trim() || ""
+          , n = m?.value || "";
+        if (!h?.disabled) {
+            h && f && (h.classList.add("loading"),
+            h.disabled = !0);
+            try {
+                if (I("attendance"),
+                function(e=6) {
+                    if (!p || !w || !g)
+                        return;
+                    w.style.display = "none",
+                    g.style.display = "none",
+                    p.querySelectorAll(".details-row:not(.header-row)").forEach((e => e.remove()));
+                    const t = [];
+                    for (let n = 0; n < e; n++) {
+                        const e = 38 + Math.floor(32 * Math.random());
+                        t.push(`\n            <div class="details-row skeleton-row">\n              <div class="aspect-column">\n                <div class="subject-line" style="gap: 6px;">\n                  <div class="skeleton-block" style="width: 20px; height: 20px; border-radius: 4px;"></div>\n                  <div class="skeleton-block skeleton-line tall" style="width: ${e}%;"></div>\n                  <div class="skeleton-block skeleton-chip" style="width: 30px; height: 16px;"></div>\n                </div>\n              </div>\n              <div class="center-column">\n                <div class="skeleton-block skeleton-line" style="width: 52px;"></div>\n              </div>\n              <div class="details-column">\n                <div class="percentage-ring-container">\n                  <div class="skeleton-ring"></div>\n                </div>\n              </div>\n            </div>`)
+                    }
+                    p.insertAdjacentHTML("beforeend", t.join(""))
+                }(6),
+                c) {
+                    T(c);
+                    let e = 0;
+                    const t = requestAnimationFrame((function t(n) {
+                        if ($.has(c)) {
+                            if (n - e >= 1e3 / 22) {
+                                e = n;
+                                const t = Math.max(10, c.textContent?.length || 0);
+                                let a = "";
+                                for (let e = 0; e < t; e++)
+                                    a += N[Math.floor(36 * Math.random())];
+                                c.textContent = a
+                            }
+                            $.set(c, requestAnimationFrame(t))
+                        }
+                    }
+                    ));
+                    $.set(c, t)
+                }
+            } catch {}
+            try {
+                const e = await a("/login", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({
+                        username: t,
+                        password: n
+                    })
+                })
+                  , o = await e.json();
+                if (e.ok && o.success) {
+                    if (localStorage.setItem("userName", o.userName),
+                    localStorage.setItem("studentDetails", JSON.stringify(o.studentDetails)),
+                    localStorage.setItem("attendanceData", JSON.stringify(o.attendance || [])),
+                    localStorage.setItem("attendanceCacheTime", Date.now().toString()),
+                    P = o.studentDetails,
+                    x = o.attendance || [],
+                    c) {
+                        const e = o.userName || P?.name || "Student";
+                        T(c),
+                        L(c, e, 800)
+                    }
+                    I("attendance"),
+                    W(x)
+                } else
+                    c && (T(c),
+                    L(c, "Unknown", 600)),
+                    localStorage.clear(),
+                    P = {},
+                    x = [],
+                    I("attendance"),
+                    W([{
+                        subject: `Error: ${o?.message || "Login failed. Please try again."}`,
+                        attended: 0,
+                        total: 0,
+                        percentage: 0
+                    }]),
+                    j && clearTimeout(j),
+                    j = setTimeout(( () => {
+                        O(!0)
+                    }
+                    ), 5e3)
+            } catch (e) {
+                console.error("Error during login fetch:", e),
+                c && (T(c),
+                L(c, "Unknown", 600)),
+                localStorage.clear(),
+                P = {},
+                x = [],
+                I("attendance"),
+                W([{
+                    subject: "Error: Connection error. Please try again later.",
+                    attended: 0,
+                    total: 0,
+                    percentage: 0
+                }]),
+                j && clearTimeout(j),
+                j = setTimeout(( () => {
+                    O(!0)
+                }
+                ), 5e3)
+            } finally {
+                E("login"),
+                R()
+            }
+        }
+    }
+    )),
+    y && y.addEventListener("click", (async () => {
+        await O(!0)
+    }
+    )),
+    v && v.addEventListener("click", (async () => {
+        let e = await (async () => {
+            try {
+                return await ensurePdfLibs(),
+                !0
+            } catch {
+                return !1
+            }
+        }
+        )();
+        if (!e) {
+            const t = async e => new Promise(( (t, n) => {
+                const a = document.createElement("script");
+                a.src = e,
+                a.async = !0,
+                a.onload = () => t(!0),
+                a.onerror = () => n(new Error("Failed:" + e)),
+                document.head.appendChild(a)
+            }
+            ));
+            try {
+                window.jspdf && window.jspdf.jsPDF || (await t("https://unpkg.com/jspdf@2.5.1/dist/jspdf.umd.min.js"),
+                window.jspdf && window.jspdf.jsPDF && (window.jsPDF = window.jspdf.jsPDF)),
+                window.jspdf && window.jspdf.jsPDF && (window.jspdf.jsPDF.prototype && window.jspdf.jsPDF.prototype.autoTable || window.jspdf.jsPDF.API && window.jspdf.jsPDF.API.autoTable) || await t("https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.0/jspdf.plugin.autotable.min.js"),
+                e = !!(window.jspdf && window.jspdf.jsPDF && (window.jspdf.jsPDF.prototype && window.jspdf.jsPDF.prototype.autoTable || window.jspdf.jsPDF.API && window.jspdf.jsPDF.API.autoTable))
+            } catch {
+                e = !1
+            }
+        }
+        if (!e)
+            return void alert("Failed to load PDF libraries. Please try again.");
+        const t = window.jspdf && window.jspdf.jsPDF || window.jsPDF;
+        if (!t)
+            return void alert("jsPDF not available");
+        const n = new t({
+            unit: "pt",
+            format: "a4"
+        })
+          , a = P || {}
+          , o = Array.isArray(x) ? x : []
+          , s = new Date
+          , i = s.toLocaleDateString("en-IN")
+          , l = s.toLocaleTimeString("en-IN", {
+            hour: "2-digit",
+            minute: "2-digit"
+        });
+        let r = a?.semester || "N/A";
+        "string" == typeof r && r.startsWith("Semester ") && (r = r.replace("Semester ", "").trim());
+        const c = n.internal.pageSize.getWidth()
+          , d = n.internal.pageSize.getHeight()
+          , u = 48
+          , m = [25, 118, 210]
+          , h = [34, 34, 34]
+          , f = [220, 224, 230]
+          , p = "{total_pages_count_string}"
+          , g = (e, t) => {
+            e.setFillColor(m[0], m[1], m[2]),
+            e.rect(0, 0, c, 56, "F"),
+            e.setFont("helvetica", "bold"),
+            e.setFontSize(16),
+            e.setTextColor(255, 255, 255),
+            e.text(t, u, 36)
+        }
+          , w = e => {
+            const t = `Page ${e.internal.getNumberOfPages()} of ${p}`;
+            e.setFont("helvetica", "normal"),
+            e.setFontSize(9),
+            e.setTextColor(120),
+            e.text(`${i} ${l}`, u, d - 24),
+            e.text(t, c - u, d - 24, {
+                align: "right"
+            })
+        }
+          , y = [["Reg. Number", a?.registrationNumber || "N/A"], ["Name", a?.name || "N/A"], ["Discipline/Course", a?.discipline || "N/A"], ["Semester", r], ["Branch", a?.branch || "N/A"], ["Section", a?.section || "N/A"], ["Class Roll No.", a?.classRollNumber || "N/A"], ["Lab-Group", a?.labGroup || "N/A"], ["Current Year", a?.currentYear || "N/A"], ["Session", a?.session || "N/A"], ["Date of Export", `${i} ${l}`]]
+          , v = o.map((e => [e.subject || "N/A", `${e.attended ?? "?"} / ${e.total ?? "?"}`, `${(Number(e.percentage) || 0).toFixed(1)}%`]))
+          , b = o.reduce(( (e, t) => (e.attended += Number(t.attended) || 0,
+        e.total += Number(t.total) || 0,
+        e)), {
+            attended: 0,
+            total: 0
+        })
+          , S = b.total > 0 ? b.attended / b.total * 100 : 0
+          , M = e => {
+            if ("function" == typeof n.autoTable)
+                n.autoTable(e);
+            else {
+                if (!t.API || "function" != typeof t.API.autoTable)
+                    throw new Error("AutoTable not available");
+                t.API.autoTable(n, e)
+            }
+        }
+        ;
+        g(n, "Attendance Report"),
+        M({
+            startY: 90,
+            head: [["Student Details", ""]],
+            body: y,
+            theme: "grid",
+            margin: {
+                left: u,
+                right: u
+            },
+            styles: {
+                font: "helvetica",
+                fontSize: 10,
+                textColor: h,
+                lineColor: f,
+                lineWidth: .5,
+                cellPadding: 6
+            },
+            headStyles: {
+                fillColor: m,
+                textColor: 255,
+                fontStyle: "bold",
+                halign: "center"
+            },
+            columnStyles: {
+                0: {
+                    cellWidth: 140,
+                    fontStyle: "bold",
+                    fillColor: [245, 247, 250],
+                    textColor: h,
+                    halign: "left"
+                },
+                1: {
+                    cellWidth: "auto",
+                    halign: "left"
+                }
+            },
+            alternateRowStyles: {
+                fillColor: [252, 253, 255]
+            },
+            didDrawPage: () => {
+                g(n, "Attendance Report"),
+                w(n)
+            }
+        }),
+        M({
+            startY: n.lastAutoTable.finalY + 18,
+            head: [["Subject", "Attended / Total", "Percentage"]],
+            body: v,
+            theme: "grid",
+            margin: {
+                left: u,
+                right: u,
+                bottom: 54
+            },
+            styles: {
+                font: "helvetica",
+                fontSize: 10,
+                textColor: h,
+                lineColor: f,
+                lineWidth: .5,
+                cellPadding: 6,
+                overflow: "linebreak",
+                valign: "middle",
+                halign: "center"
+            },
+            headStyles: {
+                fillColor: [33, 150, 243],
+                textColor: 255,
+                fontStyle: "bold",
+                halign: "center"
+            },
+            columnStyles: {
+                0: {
+                    halign: "left",
+                    cellWidth: 280
+                },
+                1: {
+                    cellWidth: 120
+                },
+                2: {
+                    cellWidth: 90
+                }
+            },
+            alternateRowStyles: {
+                fillColor: [252, 253, 255]
+            },
+            foot: [["Overall", `${b.attended} / ${b.total}`, `${S.toFixed(1)}%`]],
+            footStyles: {
+                fillColor: m,
+                textColor: 255,
+                fontStyle: "bold"
+            },
+            didDrawPage: () => {
+                g(n, "Attendance Report"),
+                w(n)
+            }
+        }),
+        "function" == typeof n.putTotalPages && n.putTotalPages(p);
+        const j = `attendance_report_${a?.registrationNumber || "user"}_${i.replace(/\//g, "-")}.pdf`;
+        n.save(j)
+    }
+    )),
+    b && b.addEventListener("click", (async () => {
+        await z({
+            silent: !1
+        })
+    }
+    )),
+    document.addEventListener("visibilitychange", (async () => {
+        if ("visible" === document.visibilityState)
+            try {
+                const e = parseInt(localStorage.getItem("attendanceCacheTime"), 10)
+                  , t = Date.now();
+                e && t - e >= 36e5 && "attendance" === S && !M && await z({
+                    silent: !0
+                })
+            } catch {}
+    }
+    )),
+    u && u.addEventListener("input", (e => {
+        e.target.value = e.target.value.replace(/\D/g, ""),
+        q(),
+        R()
+    }
+    )),
+    m && m.addEventListener("input", (e => {
+        let t = e.target.value || "";
+        t.length > 32 && (t = t.slice(0, 32)),
+        e.target.value = t,
+        q(),
+        R()
+    }
+    )),
+    s && i && l ? (!function() {
+        const e = localStorage.getItem("userName")
+          , t = localStorage.getItem("attendanceData")
+          , n = localStorage.getItem("studentDetails")
+          , a = parseInt(localStorage.getItem("attendanceCacheTime"), 10)
+          , o = Date.now();
+        if (e && t && n && a && o - a < 36e5)
+            try {
+                const a = JSON.parse(t)
+                  , o = JSON.parse(n);
+                if (Array.isArray(a) && o && (o.name || e))
+                    return x = a,
+                    P = o,
+                    c && (c.textContent = P.name || e),
+                    I("attendance"),
+                    void W(x);
+                localStorage.clear()
+            } catch (e) {
+                console.error("Error parsing localStorage data:", e),
+                localStorage.clear()
+            }
+        else
+            localStorage.clear();
+        I("login")
+    }(),
+    R()) : (console.error("Critical DOM elements for SPA not found!"),
+    document.body.innerHTML = '<div style="color: white; text-align: center; padding: 20px; font-size:1.2em;">Error: Application failed to load. Core components missing.</div>')
+}
+));
+</script>
+<style>* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box
+}
+
+html,body {
+    height: 100%;
+    font-family: Poppins,sans-serif
+}
+
+body {
+    color: #fff;
+    position: relative;
+    overflow-x: hidden;
+    overflow-y: hidden;
+    min-height: 100%;
+    background: #000
+}
+
+body::-webkit-scrollbar,html::-webkit-scrollbar {
+    display: none
+}
+
+canvas#waves-canvas {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    z-index: -1
+}
+
+#app-background-image {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    filter: blur(7px);
+    opacity: 0;
+    transition: opacity 2s ease-in-out;
+    object-fit: cover;
+    z-index: -1
+}
+
+#app-container {
+    width: 100%;
+    min-height: 100vh;
+    padding: 20px 10px;
+    position: relative;
+    z-index: 1;
+    display: flex;
+    transition: background-color .5s ease-in-out;
+    overscroll-behavior: contain
+}
+
+#app-container.login-state {
+    justify-content: center;
+    align-items: center
+}
+
+#app-container.attendance-state {
+    flex-direction: column;
+    justify-content: flex-start;
+    align-items: center;
+    gap: 15px
+}
+
+.view {
+    display: none;
+    width: 100%;
+    opacity: 0;
+    transition: opacity .3s ease-in-out;
+    visibility: hidden
+}
+
+.view.active {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    opacity: 1;
+    position: relative;
+    visibility: visible;
+    transition-delay: .1s
+}
+
+#login-view.active {
+    justify-content: center
+}
+
+#welcome-bar {
+    width: 100%;
+    max-width: 800px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-20px);
+    transition: opacity .3s ease-out .2s,transform .3s ease-out .2s,visibility 0s .5s
+}
+
+#welcome-bar.visible {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+    transition: opacity .3s ease-out,transform .3s ease-out,visibility 0s 0s;
+    margin-bottom: 15px
+}
+
+#welcome-bar .welcome-container {
+    width: 100%;
+    max-width: 450px;
+    position: relative;
+    z-index: 1;
+    background-color: rgba(0,0,0,.35);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border: 1px solid rgba(255,255,255,.18);
+    border-radius: 10px;
+    padding: .8rem 1.2rem;
+    box-shadow: 0 4px 20px rgba(0,0,0,.2);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-shrink: 0
+}
+
+#welcome-bar .welcome-container h2 {
+    font-size: 1.4em;
+    font-weight: 500;
+    color: #fff;
+    margin: 0;
+    text-align: center;
+    width: 100%;
+    line-height: 1.2;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis
+}
+
+#welcome-bar #user-name {
+    display: inline-block;
+    margin: 0 .2em;
+    font-weight: 600
+}
+
+#login-view .login-container {
+    width: 100%;
+    max-width: 420px;
+    padding: 2.5rem;
+    text-align: center;
+    background-color: rgba(0,0,0,.2);
+    backdrop-filter: blur(10px);
+    border-radius: 20px;
+    border: 1px solid rgba(255,255,255,.1);
+    box-shadow: 0 8px 32px rgba(0,0,0,.1)
+}
+
+#login-view .lock-icon {
+    margin-bottom: 1.5rem;
+    color: #fff
+}
+
+#login-view .lock-icon svg {
+    filter: drop-shadow(0 2px 4px rgba(0,0,0,.2))
+}
+
+#login-view .login-title {
+    font-size: 2rem;
+    font-weight: 600;
+    color: #fff;
+    margin-bottom: 2rem;
+    text-shadow: 0 2px 4px rgba(0,0,0,.2)
+}
+
+#login-view .login-form {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem
+}
+
+#login-view .input-group {
+    position: relative
+}
+
+#login-view .input-wrapper {
+    position: relative;
+    display: flex;
+    align-items: center
+}
+
+#login-view .input-icon {
+    position: absolute;
+    left: 1rem;
+    color: rgba(255,255,255,.8);
+    display: flex;
+    align-items: center
+}
+
+#login-view .input-error {
+    color: #fdd;
+    font-size: .85rem;
+    margin-top: .5rem;
+    text-align: left;
+    display: none;
+    padding-left: .5rem;
+    font-weight: 500
+}
+
+#login-view .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0,0,0,0);
+    border: 0
+}
+
+#login-view input[type="text"],#login-view input[type="password"] {
+    width: 100%;
+    padding: 1rem 1rem 1rem 3rem;
+    background: rgba(255,255,255,.1);
+    border: 1px solid rgba(255,255,255,.2);
+    border-radius: 12px;
+    color: #fff;
+    font-size: 1rem;
+    font-family: inherit;
+    transition: all .3s ease
+}
+
+#login-view input::placeholder {
+    color: rgba(255,255,255,.6)
+}
+
+#login-view input:focus {
+    outline: none;
+    background: rgba(255,255,255,.15);
+    border-color: rgba(255,255,255,.3);
+    box-shadow: 0 0 0 2px rgba(255,255,255,.1)
+}
+
+#login-view .password-toggle-button {
+    position: absolute;
+    right: 1rem;
+    top: 50%;
+    transform: translateY(-50%);
+    background: none;
+    border: none;
+    color: rgba(255,255,255,.8);
+    cursor: pointer;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    transition: color .3s ease;
+    z-index: 10; /* Ensure it's above the input */
+}
+
+#login-view .password-toggle-button:hover {
+    color: #fff;
+}
+
+#login-view .password-toggle-button:focus {
+    outline: none;
+    box-shadow: 0 0 0 2px rgba(255,255,255,.3);
+    border-radius: 4px;
+}
+
+/* Adjust padding for input to make space for the button */
+#login-view input[type="password"],
+#login-view input[type="text"]#password {
+    padding-right: 3rem; /* Make space for the toggle button */
+}
+
+#login-view .login-button {
+    margin-top: .5rem;
+    padding: 1rem;
+    width: 100%;
+    background: rgba(255,255,255,.9);
+    border: none;
+    border-radius: 12px;
+    color: #000;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all .3s ease;
+    font-family: inherit;
+    position: relative;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 48px
+}
+
+#login-view .login-button:hover {
+    background: #fff;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(0,0,0,.15)
+}
+
+#login-view .login-button:active {
+    transform: translateY(0)
+}
+
+#login-view .login-button:disabled {
+    background: rgba(255,255,255,.5);
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: none
+}
+
+#login-view .login-button .button-text {
+    transition: opacity .2s ease-out
+}
+
+#login-view .login-button.loading .button-text {
+    opacity: 0;
+    visibility: hidden
+}
+
+#login-view .login-button .spinner {
+    display: inline-block;
+    width: 20px;
+    height: 20px;
+    border: 3px solid rgba(0,0,0,.3);
+    border-radius: 50%;
+    border-top-color: #000;
+    animation: spin .8s linear infinite;
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%,-50%);
+    visibility: hidden;
+    opacity: 0;
+    transition: opacity .2s ease-in,visibility 0s .2s
+}
+
+#login-view .login-button.loading .spinner {
+    visibility: visible;
+    opacity: 1;
+    transition-delay: .1s
+}
+
+@keyframes spin {
+    0% {
+        transform: translate(-50%,-50%) rotate(0)
+    }
+
+    100% {
+        transform: translate(-50%,-50%) rotate(360deg)
+    }
+}
+
+#attendance-view .details-page-container {
+    width: 100%;
+    max-width: 800px;
+    position: relative;
+    z-index: 1;
+    background-color: rgba(0,0,0,.4);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1px solid rgba(255,255,255,.2);
+    border-radius: 12px;
+    padding: 15px 20px;
+    box-shadow: 0 8px 30px rgba(0,0,0,.25);
+    display: flex;
+    flex-direction: column;
+    min-height: 0
+}
+
+#attendance-view .page-header {
+    width: 100%;
+    margin-bottom: 10px;
+    text-align: left;
+    border-bottom: 1px solid rgba(255,255,255,.15);
+    padding-bottom: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    flex-shrink: 0
+}
+
+#attendance-view .header-left {
+    flex-grow: 1;
+    flex-shrink: 1;
+    min-width: 0
+}
+
+#attendance-view .header-right {
+    display: flex;
+    flex-shrink: 0;
+    gap: 10px;
+    align-items: center
+}
+
+#attendance-view .main-title {
+    font-size: 1.6em;
+    font-weight: 600;
+    line-height: 1.1;
+    color: #fff;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis
+}
+
+#attendance-view .action-button {
+    padding: .4rem .8rem;
+    border-radius: 5px;
+    font-size: .8rem;
+    font-weight: 500;
+    background: rgba(255,255,255,.15);
+    border: 1px solid rgba(255,255,255,.3);
+    color: #fff;
+    cursor: pointer;
+    transition: all .2s ease;
+    white-space: nowrap;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center
+}
+
+#attendance-view .action-button.icon-button {
+    padding: 0;
+    width: 36px;
+    height: 36px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center
+}
+
+#attendance-view .action-button.icon-button svg {
+    width: 18px;
+    height: 18px
+}
+
+#attendance-view .action-button:hover {
+    background: rgba(255,255,255,.2);
+    border-color: rgba(255,255,255,.4);
+    transform: translateY(-1px)
+}
+
+#attendance-view .action-button:focus {
+    outline: 0;
+    box-shadow: 0 0 0 2px rgba(255,255,255,.3)
+}
+
+#attendance-view .action-button:active {
+    transform: translateY(0) scale(.98)
+}
+
+#attendance-view .details-list {
+    width: 100%;
+    overflow-y: auto;
+    max-height: 60vh;
+    min-height: 100px;
+    gap: 0;
+    display: flex;
+    flex-direction: column;
+    -ms-overflow-style: none;
+    scrollbar-width: none
+}
+
+#attendance-view .details-list::-webkit-scrollbar {
+    display: none
+}
+
+#attendance-view .details-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: nowrap
+}
+
+#attendance-view .details-row.header-row {
+    padding: 8px 5px;
+    margin-bottom: 5px;
+    border-bottom: 1px solid rgba(255,255,255,.2);
+    font-weight: 500;
+    color: rgba(255,255,255,.85);
+    text-transform: uppercase;
+    letter-spacing: .6px;
+    min-height: 30px
+}
+
+#attendance-view .header-row .aspect-column,#attendance-view .header-row .center-column.header-count,#attendance-view .header-row .details-column.header-percentage {
+    display: flex;
+    align-items: center;
+    padding-top: 0;
+    padding-bottom: 0;
+    font-size: .75em
+}
+
+#attendance-view .header-row .aspect-column {
+    justify-content: flex-start;
+    flex-basis: 60%;
+    flex-grow: 1
+}
+
+#attendance-view .header-row .center-column.header-count {
+    justify-content: center;
+    flex-basis: 20%;
+    text-align: center
+}
+
+#attendance-view .header-row .details-column.header-percentage {
+    justify-content: center;
+    flex-basis: 20%;
+    text-align: center
+}
+
+#attendance-view .details-row:not(.header-row) {
+    padding: 9px 5px;
+    min-height: 46px;
+    border-bottom: 1px solid rgba(255,255,255,.1);
+    align-items: center
+}
+
+#attendance-view .details-list .details-row:not(.header-row):last-child {
+    border-bottom: none
+}
+
+#attendance-view .details-row:not(.header-row) .center-column {
+    flex: 0 0 90px;
+    min-width: 90px;
+    max-width: 90px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    overflow: hidden
+}
+
+#attendance-view .header-row .center-column.header-count {
+    flex: 0 0 90px;
+    min-width: 90px;
+    max-width: 90px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    text-align: center
+}
+
+#attendance-view .details-row:not(.header-row) .aspect-column {
+    flex-basis: 60%;
+    flex-grow: 1;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-start;
+    min-width: 0
+}
+
+#attendance-view .details-row:not(.header-row) .center-column {
+    flex-basis: 20%;
+    flex-grow: 0;
+    flex-shrink: 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-width: 70px;
+    max-width: 90px;
+    overflow: hidden
+}
+
+#attendance-view .details-row:not(.header-row) .details-column {
+    flex-basis: 20%;
+    flex-grow: 0;
+    flex-shrink: 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-width: 40px;
+    overflow: visible
+}
+
+#attendance-view .aspect-column {
+    padding-right: 10px;
+    min-width: 0
+}
+
+#attendance-view .subject-line {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 0;
+    flex: 1;
+    min-width: 0;
+    flex-wrap: nowrap;
+    justify-content: flex-start
+}
+
+#attendance-view .icon {
+    font-size: 1em;
+    min-width: 20px;
+    text-align: center;
+    flex-shrink: 0;
+    line-height: 1
+}
+
+#attendance-view .subject-name {
+    font-size: .9em;
+    font-weight: 500;
+    color: rgba(255,255,255,.95);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    flex: 0 1 auto;
+    line-height: 1.1;
+    min-width: 0
+}
+
+#attendance-view .action-line {
+    display: none
+}
+
+#attendance-view .needed-classes-indicator,#attendance-view .green-button {
+    color: #fff;
+    font-size: .62em;
+    font-weight: 600;
+    padding: 0;
+    border-radius: 4px;
+    white-space: nowrap;
+    cursor: default;
+    flex-shrink: 0;
+    line-height: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 16px;
+    border-radius: 8px;
+    box-shadow: 0 1px 0 rgba(255,255,255,.18) inset,0 1px 3px rgba(0,0,0,.25);
+    background-image: linear-gradient(to bottom,rgba(255,255,255,.12),rgba(255,255,255,0));
+    text-align: center
+}
+
+#attendance-view .needed-classes-indicator {
+    background-color: #e54c4c
+}
+
+#attendance-view .needed-classes-indicator.orange-button {
+    background-color: orange
+}
+
+#attendance-view .green-button {
+    background-color: #3fbf3f
+}
+
+#attendance-view .green-button.orange-button {
+    background-color: orange
+}
+
+#attendance-view .center-column .attendance-count-value {
+    font-size: .8em;
+    font-weight: 400;
+    color: rgba(255,255,255,.85);
+    display: inline-block
+}
+
+#attendance-view .percentage-ring-container {
+    width: 32px;
+    height: 32px;
+    position: relative;
+    display: inline-block
+}
+
+#attendance-view .percentage-ring {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    --track-color: rgba(255,255,255,.15);
+    background: conic-gradient(var(--progress-color,#7f7f7f) var(--p,0),var(--track-color) var(--p,0));
+    position: relative;
+    box-shadow: 0 1px 3px rgba(0,0,0,.2);
+    transition: --p 1.5s ease-in-out,background 1.5s ease-in-out
+}
+
+#attendance-view .percentage-ring::before {
+    content: '';
+    position: absolute;
+    border-radius: 50%;
+    width: 72%;
+    height: 72%;
+    background-color: rgba(0,0,0,.5);
+    box-shadow: inset 0 1px 2px rgba(0,0,0,.3)
+}
+
+#attendance-view .attendance-value {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%,-50%);
+    font-weight: 600;
+    font-size: .65em;
+    color: #fff
+}
+
+#attendance-view .logout-button-container {
+    margin-top: 15px;
+    padding-top: 10px;
+    border-top: 1px solid rgba(255,255,255,.15);
+    display: flex;
+    justify-content: center;
+    width: 100%;
+    flex-shrink: 0
+}
+
+#attendance-view .logout-button-bottom {
+    min-width: 100px;
+    background-color: rgba(220,53,69,.2);
+    border-color: rgba(220,53,69,.4)
+}
+
+#attendance-view .logout-button-bottom:hover {
+    background-color: rgba(220,53,69,.3);
+    border-color: rgba(220,53,69,.6)
+}
+
+#attendance-view #loading-placeholder,#attendance-view #error-placeholder {
+    padding: 15px;
+    text-align: center;
+    font-size: .95em;
+    color: rgba(255,255,255,.9);
+    margin-top: 10px;
+    flex-shrink: 0;
+    background-color: rgba(0,0,0,.2);
+    border-radius: 8px;
+    width: 100%
+}
+
+#attendance-view #error-placeholder {
+    color: #fdd;
+    font-weight: 500
+}
+
+:focus {
+    outline: 2px solid rgba(255,255,255,.6);
+    outline-offset: 1px
+}
+
+@keyframes fadeSlideIn {
+    0% {
+        opacity: 0;
+        transform: translateY(12px) scale(.98);
+        filter: blur(6px)
+    }
+
+    100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+        filter: blur(0)
+    }
+}
+
+#attendance-view.animate-in .welcome-container {
+    animation: fadeSlideIn .6s cubic-bezier(.16,1,.3,1) .15s both
+}
+
+#attendance-view.animate-in .details-page-container {
+    animation: fadeSlideIn .6s cubic-bezier(.16,1,.3,1) .22s both
+}
+
+#attendance-view .details-row.row-animate-in {
+    animation: fadeSlideIn .6s cubic-bezier(.16,1,.3,1) both
+}
+
+@keyframes fadeInSimple {
+    0% {
+        opacity: 0
+    }
+
+    100% {
+        opacity: 1
+    }
+}
+
+#attendance-view .details-row.row-fade-in {
+    animation: fadeInSimple .25s ease-out both
+}
+
+@keyframes fadeSlideOut {
+    0% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+        filter: blur(0)
+    }
+
+    100% {
+        opacity: 0;
+        transform: translateY(12px) scale(.98);
+        filter: blur(6px)
+    }
+}
+
+#attendance-view.logout-animate {
+    pointer-events: none
+}
+
+#attendance-view.logout-animate .welcome-container {
+    animation: fadeSlideOut .26s cubic-bezier(.16,1,.3,1) both
+}
+
+#attendance-view.logout-animate .details-page-container {
+    animation: fadeSlideOut .3s cubic-bezier(.16,1,.3,1) .03s both
+}
+
+@keyframes shimmer {
+    0% {
+        background-position: -200% 0
+    }
+
+    100% {
+        background-position: 200% 0
+    }
+}
+
+.skeleton-row {
+    opacity: .95
+}
+
+.skeleton-block {
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(90deg,rgba(255,255,255,.08) 25%,rgba(255,255,255,.18) 37%,rgba(255,255,255,.08) 63%);
+    background-size: 400% 100%;
+    animation: shimmer 1.25s infinite linear;
+    border-radius: 6px
+}
+
+.skeleton-line {
+    height: 10px
+}
+
+.skeleton-line.tall {
+    height: 12px
+}
+
+.skeleton-chip {
+    width: 30px;
+    height: 16px;
+    border-radius: 8px
+}
+
+.skeleton-ring {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: linear-gradient(90deg,rgba(255,255,255,.08) 25%,rgba(255,255,255,.18) 37%,rgba(255,255,255,.08) 63%);
+    background-size: 400% 100%;
+    animation: shimmer 1.25s infinite linear
+}
+
+.skeleton-row .subject-line {
+    margin-bottom: 3px
+}
+
+.skeleton-row .action-line {
+    padding-left: 28px;
+    margin-top: 2px;
+    min-height: 1em
+}
+
+@media (max-width: 768px) {
+    #app-container.attendance-state {
+        padding:20px 15px;
+        gap: 12px
+    }
+
+    #welcome-bar .welcome-container {
+        max-width: 90%;
+        padding: .9rem 1.1rem
+    }
+
+    #welcome-bar .welcome-container h2 {
+        font-size: 1.3em
+    }
+
+    #attendance-view .details-page-container {
+        padding: 15px 18px
+    }
+
+    #attendance-view .main-title {
+        font-size: 1.5em
+    }
+
+    #attendance-view .page-header {
+        padding-bottom: 10px;
+        margin-bottom: 10px
+    }
+
+    #attendance-view .details-list {
+        max-height: 65vh
+    }
+
+    #attendance-view .details-row.header-row {
+        padding: 6px 5px;
+        margin-bottom: 6px;
+        font-size: .7em
+    }
+
+    #attendance-view .details-row:not(.header-row) {
+        padding: 8px 5px;
+        min-height: 50px
+    }
+
+    #attendance-view .header-row .aspect-column {
+        flex-basis: 55%
+    }
+
+    #attendance-view .header-row .center-column.header-count {
+        flex-basis: 22%
+    }
+
+    #attendance-view .header-row .details-column.header-percentage {
+        flex-basis: 23%
+    }
+
+    #attendance-view .details-row:not(.header-row) .aspect-column {
+        flex-basis: 55%
+    }
+
+    #attendance-view .details-row:not(.header-row) .center-column {
+        flex-basis: 22%
+    }
+
+    #attendance-view .details-row:not(.header-row) .details-column {
+        flex-basis: 23%
+    }
+
+    #attendance-view .subject-name {
+        font-size: .85em
+    }
+
+    #attendance-view .action-line {
+        padding-left: 26px
+    }
+
+    #attendance-view .center-column .attendance-count-value {
+        font-size: .75em
+    }
+
+    #attendance-view .percentage-ring-container {
+        width: 34px;
+        height: 34px
+    }
+
+    #attendance-view .attendance-value {
+        font-size: .6em
+    }
+
+    #attendance-view .green-button,#attendance-view .needed-classes-indicator {
+        font-size: .6em
+    }
+}
+
+@media (max-width: 480px) {
+    #app-container.login-state {
+        padding:16px 10px
+    }
+
+    #login-view .login-container {
+        margin: 0;
+        padding: 1.75rem;
+        max-width: 420px;
+        border-radius: 20px
+    }
+
+    #login-view .login-title {
+        font-size: 2rem;
+        margin-bottom: 1.6rem
+    }
+
+    #login-view .login-form {
+        gap: 1.25rem
+    }
+
+    #login-view .input-icon {
+        left: 1rem
+    }
+
+    #login-view .input-icon svg {
+        width: 18px;
+        height: 18px
+    }
+
+    #login-view input[type="text"],#login-view input[type="password"] {
+        padding: .95rem 1rem .95rem 3rem;
+        font-size: 16px
+    }
+
+    #login-view .login-button {
+        min-height: 46px;
+        padding: .95rem
+    }
+
+    #login-view .input-error {
+        font-size: .85rem
+    }
+}
+
+@media (max-width: 360px) {
+    #login-view .login-title {
+        font-size:2rem
+    }
+
+    #login-view .login-container {
+        padding: 1.5rem
+    }
+}
+
+@media (max-width: 480px) {
+    #app-container.attendance-state {
+        padding:10px 8px;
+        gap: 10px
+    }
+
+    #welcome-bar .welcome-container {
+        max-width: 100%;
+        padding: .6rem .8rem
+    }
+
+    #welcome-bar .welcome-container h2 {
+        font-size: 1.15em
+    }
+
+    #attendance-view .details-page-container {
+        padding: 10px
+    }
+
+    #attendance-view .main-title {
+        font-size: 1.3em
+    }
+
+    #attendance-view .page-header {
+        padding-bottom: 8px;
+        margin-bottom: 8px
+    }
+
+    #attendance-view .action-button {
+        padding: .3rem .6rem;
+        font-size: .7rem
+    }
+
+    #attendance-view .details-list {
+        max-height: 70vh
+    }
+
+    #attendance-view .details-row.header-row {
+        padding: 5px 2px;
+        font-size: .6em;
+        min-height: 24px
+    }
+
+    #attendance-view .details-row:not(.header-row) {
+        padding: 8px 2px;
+        min-height: 50px
+    }
+
+    #attendance-view .header-row .aspect-column {
+        flex-basis: 50%
+    }
+
+    #attendance-view .header-row .center-column.header-count {
+        flex-basis: 25%
+    }
+
+    #attendance-view .header-row .details-column.header-percentage {
+        flex-basis: 25%
+    }
+
+    #attendance-view .details-row:not(.header-row) .aspect-column {
+        flex-basis: 50%
+    }
+
+    #attendance-view .details-row:not(.header-row) .center-column {
+        flex-basis: 25%
+    }
+
+    #attendance-view .details-row:not(.header-row) .details-column {
+        flex-basis: 25%
+    }
+
+    #attendance-view .subject-line {
+        gap: 6px;
+        margin-bottom: 2px
+    }
+
+    #attendance-view .icon {
+        font-size: .9em;
+        min-width: 16px
+    }
+
+    #attendance-view .subject-name {
+        font-size: .75em
+    }
+
+    #attendance-view .action-line {
+        padding-left: 22px
+    }
+
+    #attendance-view .center-column .attendance-count-value {
+        font-size: .7em
+    }
+
+    #attendance-view .percentage-ring-container {
+        width: 30px;
+        height: 30px
+    }
+
+    #attendance-view .attendance-value {
+        font-size: .55em
+    }
+
+    #attendance-view .green-button,#attendance-view .needed-classes-indicator {
+        font-size: .58em;
+        padding: 0;
+        border-radius: 12px;
+        width: 30px;
+        height: 16px
+    }
+
+    #attendance-view .details-list {
+        gap: 0
+    }
+}
+
+#welcome-bar.visible {
+    margin-bottom: 12px
+}
+
+#welcome-bar.visible {
+    margin-bottom: 0
+}
+
+#app-container {
+    min-height: 100dvh
+}
+
+@supports (min-height: 100svh) {
+    #app-container {
+        min-height:100svh
+    }
+}
+
+#login-error,#attendance-view #loading-placeholder,#attendance-view #error-placeholder {
+    display: none
+}
+</style>
+    </body>
+</html>
