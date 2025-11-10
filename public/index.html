@@ -518,6 +518,34 @@ document.addEventListener("DOMContentLoaded", ( () => {
         }
         ))
     }
+
+    let inactivityTimer;
+    const activityEvents = ['mousemove', 'keydown', 'scroll', 'click'];
+
+    function resetInactivityTimer() {
+        clearTimeout(inactivityTimer);
+        inactivityTimer = setTimeout(() => {
+            if (S === 'attendance') {
+                O(true); // Logout
+            }
+        }, 10 * 60 * 1000); // 10 minutes
+    }
+
+    function stopInactivityTimer() {
+        clearTimeout(inactivityTimer);
+        activityEvents.forEach(event => {
+            window.removeEventListener(event, resetInactivityTimer);
+        });
+    }
+
+    function startInactivityTimer() {
+        stopInactivityTimer(); // Clear any existing timers and listeners
+        resetInactivityTimer(); // Start the timer
+        activityEvents.forEach(event => {
+            window.addEventListener(event, resetInactivityTimer);
+        });
+    }
+
     function I(e) {
         if (S === e && s.classList.contains(`${e}-state`))
             return;
@@ -529,12 +557,14 @@ document.addEventListener("DOMContentLoaded", ( () => {
         i?.classList.add("active"),
         l?.classList.remove("active"),
         r?.classList.remove("visible"),
+        stopInactivityTimer(), // Stop timer
         window.WavesBackground?.start?.()) : "attendance" === e && (o && (o.textContent = "Attendance Details"),
         l?.classList.add("active"),
         i?.classList.remove("active"),
         l?.classList.add("animate-in"),
         setTimeout(( () => l?.classList.remove("animate-in")), 1200),
         setTimeout(( () => r?.classList.add("visible")), 300),
+        startInactivityTimer(), // Start timer
         window.WavesBackground?.start?.())
     }
     function E(e) {
