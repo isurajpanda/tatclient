@@ -1,4 +1,18 @@
-# Trident AIS client
+# Trident Attendance Client
+
+
+## System overview
+
+```mermaid
+flowchart LR
+  A[Browser interface] --> B[Express API]
+  B --> C[Academic portal]
+  C --> B
+  B --> A
+```
+
+This is an unofficial student project. Use only with authorized accounts; do not publish real student records or credentials.
+
 
 ## Description
 
